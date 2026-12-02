@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamil Sentiment AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; padding: 10px; }
+        
+        /* Container scaling */
+        .main-card { 
+            max-width: 650px; 
+            margin: 20px auto; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            overflow: hidden;
+        }
+
+        /* Responsive Grid: 12 cols on desktop, 6 on tablet, 4 on mobile */
+        .key-grid { 
+            display: grid; 
+            grid-template-columns: repeat(12, 1fr); 
+            gap: 4px; 
+            margin-bottom: 12px; 
+        }
+
+        @media (max-width: 768px) {
+            .key-grid { grid-template-columns: repeat(6, 1fr); }
+        }
+
+        @media (max-width: 480px) {
+            .key-grid { grid-template-columns: repeat(4, 1fr); }
+            .key { padding: 12px 0 !important; font-size: 1.1rem !important; } /* Larger touch targets */
+            .main-card { margin: 5px auto; }
+        }
+
+        .key { 
+            padding: 8px 0; 
+            background: #fff; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            text-align: center; 
+            transition: all 0.1s;
+            user-select: none; /* Prevents text selection while typing */
+        }
+        
+        .key:active { background: #e2e6ea; transform: translateY(2px); }
+        .key:hover { border-color: #0d6efd; color: #0d6efd; }
+        
+        .key-grantha { border-bottom: 3px solid #ff9800; font-weight: bold; }
+        
+        #keyboardWrapper { 
+            display: none; 
+            background: #ffffff; 
+            padding: 15px; 
+            border-top: 1px solid #eee; 
+        }
+
+        #res { 
+            display: none; 
+            padding: 15px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            margin-top: 15px; 
+            text-align: center; 
+        }
+        
+        .pos { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+        .neg { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+        
+        .kb-label { 
+            font-size: 0.7rem; 
+            color: #777; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .action-btns { gap: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="card main-card">
+        <div class="card-body p-3 p-md-4">
+            <h4 class="text-center mb-4">Tamil Sentiment AI</h4>
+            
+            <textarea id="tamilArea" class="form-control mb-3" rows="4" 
+                      placeholder="Click here to type / இங்கே தட்டச்சு செய்யவும்..." 
+                      onclick="showKeyboard()"></textarea>
+            
+            <div class="d-flex action-btns">
+                <button onclick="analyze()" id="btn" class="btn btn-primary flex-grow-1">Analyze Sentiment</button>
+                <button onclick="hideKeyboard()" class="btn btn-outline-secondary">Close</button>
+            </div>
+            
+            <div id="res"></div>
+        </div>
+
+        <div id="keyboardWrapper">
+            <div class="kb-label">Vowels & Consonants (உயிர் & மெய்)</div>
+            <div class="key-grid">
+                <div class="key" onclick="addChar('அ')">அ</div><div class="key" onclick="addChar('ஆ')">ஆ</div><div class="key" onclick="addChar('இ')">இ</div><div class="key" onclick="addChar('ஈ')">ஈ</div><div class="key" onclick="addChar('உ')">உ</div><div class="key" onclick="addChar('ஊ')">ஊ</div><div class="key" onclick="addChar('எ')">எ</div><div class="key" onclick="addChar('ஏ')">ஏ</div><div class="key" onclick="addChar('ஐ')">ஐ</div><div class="key" onclick="addChar('ஒ')">ஒ</div><div class="key" onclick="addChar('ஓ')">ஓ</div><div class="key" onclick="addChar('ஔ')">ஔ</div>
+                <div class="key" onclick="addChar('க')">க</div><div class="key" onclick="addChar('ங')">ங</div><div class="key" onclick="addChar('ச')">ச</div><div class="key" onclick="addChar('ஞ')">ஞ</div><div class="key" onclick="addChar('ட')">ட</div><div class="key" onclick="addChar('ண')">ண</div><div class="key" onclick="addChar('த')">த</div><div class="key" onclick="addChar('ந')">ந</div><div class="key" onclick="addChar('ப')">ப</div><div class="key" onclick="addChar('ம')">ம</div><div class="key" onclick="addChar('ய')">ய</div><div class="key" onclick="addChar('ர')">ர</div>
+                <div class="key" onclick="addChar('ல')">ல</div><div class="key" onclick="addChar('வ')">வ</div><div class="key" onclick="addChar('ழ')">ழ</div><div class="key" onclick="addChar('ள')">ள</div><div class="key" onclick="addChar('ற')">ற</div><div class="key" onclick="addChar('ன')">ன</div>
+                <div class="key key-grantha" onclick="addChar('ஜ')">ஜ</div><div class="key key-grantha" onclick="addChar('ஷ')">ஷ</div><div class="key key-grantha" onclick="addChar('ஸ')">ஸ</div><div class="key key-grantha" onclick="addChar('ஹ')">ஹ</div><div class="key key-grantha" onclick="addChar('க்ஷ')">க்ஷ</div><div class="key key-grantha" onclick="addChar('ஸ்ரீ')">ஸ்ரீ</div>
+            </div>
+
+            <div class="kb-label">Vowel Marks (குறியீடுகள்)</div>
+            <div class="key-grid">
+                <div class="key" onclick="addChar('்')">்</div><div class="key" onclick="addChar('ா')">ா</div><div class="key" onclick="addChar('ி')">ி</div><div class="key" onclick="addChar('ீ')">ீ</div><div class="key" onclick="addChar('ு')">ு</div><div class="key" onclick="addChar('ூ')">ூ</div><div class="key" onclick="addChar('ெ')">ெ</div><div class="key" onclick="addChar('ே')">ே</div><div class="key" onclick="addChar('ை')">ை</div><div class="key" onclick="addChar('ொ')">ொ</div><div class="key" onclick="addChar('ோ')">ோ</div><div class="key" onclick="addChar('ௌ')">ௌ</div>
+            </div>
+
+            <div class="row g-2 mt-2">
+                <div class="col-6">
+                    <button class="btn btn-sm btn-light border w-100 py-2" onclick="addChar(' ')">SPACE</button>
+                </div>
+                <div class="col-3">
+                    <button class="btn btn-sm btn-light border w-100 py-2" onclick="backspace()">BACK</button>
+                </div>
+                <div class="col-3">
+                    <button class="btn btn-sm btn-light border w-100 py-2" onclick="clearAll()">CLR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const area = document.getElementById('tamilArea');
+    const kb = document.getElementById('keyboardWrapper');
+    const resDiv = document.getElementById('res');
+
+    function showKeyboard() { kb.style.display = 'block'; }
+    function hideKeyboard() { kb.style.display = 'none'; }
+    
+    function addChar(char) { 
+        area.value += char; 
+        area.focus(); 
+    }
+    
+    function backspace() { 
+        area.value = area.value.slice(0, -1); 
+    }
+    
+    function clearAll() { 
+        area.value = ""; 
+        resDiv.style.display = 'none'; 
+    }
+
+    async function analyze() {
+        const text = area.value;
+        if(!text.trim()) return;
+        
+        const btn = document.getElementById('btn');
+        btn.disabled = true; 
+        btn.innerText = "Analyzing...";
+        
+        try {
+            const response = await fetch(`/analyze/?text=${encodeURIComponent(text)}`);
+            const data = await response.json();
+            
+            resDiv.style.display = "block";
+            resDiv.innerText = data.sentiment;
+            // Assuming label_id 1 is Positive
+            resDiv.className = data.label_id === 1 ? "pos" : "neg";
+        } catch(e) { 
+            resDiv.style.display = "block";
+            resDiv.innerText = "Error connecting to server.";
+            resDiv.className = "neg";
+        } finally { 
+            btn.disabled = false; 
+            btn.innerText = "Analyze Sentiment"; 
+        }
+    }
+</script>
+</body>
+</html>
